@@ -1,0 +1,11 @@
+import vm from 'node:vm';
+import {readFile,mkdir,writeFile,rm,cp} from 'node:fs/promises';
+const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8'),types={'index.html':'text/html; charset=utf-8','style.css':'text/css; charset=utf-8','app.js':'text/javascript; charset=utf-8','data.js':'text/javascript; charset=utf-8','combat-data.js':'text/javascript; charset=utf-8','combat-ui.js':'text/javascript; charset=utf-8','live.js':'text/javascript; charset=utf-8','roster.js':'text/javascript; charset=utf-8','world-data.js':'text/javascript; charset=utf-8','world-ui.js':'text/javascript; charset=utf-8','refresh.js':'text/javascript; charset=utf-8','replay.js':'text/javascript; charset=utf-8','replay-scan.js':'text/javascript; charset=utf-8','iptv.js':'text/javascript; charset=utf-8','alerts.js':'text/javascript; charset=utf-8','connection.js':'text/javascript; charset=utf-8','sw.js':'text/javascript; charset=utf-8','manifest.webmanifest':'application/manifest+json; charset=utf-8','icon-192.png':'image/png','icon-512.png':'image/png'};
+const assets={};for(const [f,type] of Object.entries(types))assets['/'+f]={body:type==='image/png'?(await readFile(new URL('web/'+f,root))).toString('base64'):await read('web/'+f),type,binary:type==='image/png'};
+const source=await read('worker/index.js')+'\n'+await read('worker/replay-scan.js')+'\n'+await read('worker/live.js');
+const liveBase=vm.runInNewContext(await read('web/combat-data.js')+'\nLIVE_SEED');
+const alertEvents=vm.runInNewContext(await read('web/data.js')+'\n'+await read('web/world-data.js')+'\nObject.fromEntries(events.filter(e=>e.alertTimeConfirmed&&e.date.includes("T")).map(e=>[e.id,{title:e.title,date:e.date}]))',{Intl});
+await rm(new URL('dist/',root),{recursive:true,force:true});await mkdir(new URL('dist/server/',root),{recursive:true});await mkdir(new URL('dist/.openai/',root),{recursive:true});
+await writeFile(new URL('dist/server/index.js',root),'const ASSETS = '+JSON.stringify(assets)+';\nconst LIVE_BASE = '+JSON.stringify(liveBase)+';\nconst ALERT_EVENTS = '+JSON.stringify(alertEvents)+';\n'+source);
+try{await cp(new URL('.openai/hosting.json',root),new URL('dist/.openai/hosting.json',root))}catch(e){if(e.code!=='ENOENT')throw e}
+console.log('Clinch Companion worker built.');
