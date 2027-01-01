@@ -46,3 +46,8 @@ Sources d'audit :
 - https://support.google.com/youtube/answer/171780?hl=fr et https://developers.google.com/youtube/player_parameters
 
 Sécurité : aucune clé API, configuration privée Sites, identifiants IPTV, donnée personnelle ou fichier de build dans le dépôt. TLS inchangé. Aucun service payant supplémentaire.
+
+### Contrôles finaux
+- GitHub : branche `v0.9.0-replay`, premier commit `2261211776a520140b76aea066775dc432770097`, comparaison avec main : 12 fichiers modifiés, aucune suppression de fichier ni fichier privé ajouté.
+- Sites : source privée v0.8.0 récupérée avec validation TLS ; branche de travail locale v0.9.0, 12 fichiers synchronisés, build Worker et tests Node réussis avec le manifeste du projet préservé. Aucun push vers Sites, aucune nouvelle version sauvegardée ou déployée ; version publique/privée en service toujours 9 (v0.8.0).
+- HTTP localhost : santé v0.9.0 / cache ok, accueil et module replay HTTP 200, origine tierce HTTP 403. Pas de test de lecture vidéo externe ni sur iPhone physique.
