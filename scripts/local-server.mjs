@@ -24,4 +24,4 @@ const server=http.createServer(async(req,res)=>{
  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
  }catch{res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"Service local indisponible"}')}
 });
-server.listen(port,host,()=>console.log('Clinch Companion 0.8.0 : '+origin+' (appareil uniquement)'));
+server.listen(port,host,()=>console.log('Clinch Companion 0.9.0 : '+origin+' (appareil uniquement)'));

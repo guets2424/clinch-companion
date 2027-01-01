@@ -1,6 +1,6 @@
 // A fixed allowlist prevents this endpoint being used as a general network proxy.
 const SCAN_CHANNELS=[
- ['UFC','UCvgfXK4nTYKudb0rFR6noLA','MMA'],['PFL','UCPrONRG9hO1f-OrxW-WH-xg','MMA'],['ONE','UCiormkBf3jm6mfb7k0yPbKA','MMA|Muay Thai|Kickboxing|Grappling'],['Hexagone','UC2TnvcctRLs4GkwjnBpRXhg','MMA'],['ARES','UCKvc7DzyLhhECmqqN81YYhA','MMA'],['BKFC','UCEeMsInLdrUbIkbEcNm7g-A','Bare knuckle'],['BKB','UCrXNwThQC6mPwafSXgt8VEg','Bare knuckle'],['GLORY','UCKj5FIgxeihLRLDpVqKp_aA','Kickboxing'],['Karate Combat','UCrx0XRJeIhstGD8H60kLYYA','Karate'],['Naiza FC','UCJpYM1roghKA8JfBh9cSaUg','MMA'],['IBA Bare Knuckle','UCaWJxXpqb209iUp3flERc-g','Bare knuckle'],['Top Dog FC','UCAeCwHL4T91FKoYiFXHy0-g','Bare knuckle']
+ ['UFC','UCvgfXK4nTYKudb0rFR6noLA','MMA'],['PFL','UCPrONRG9hO1f-OrxW-WH-xg','MMA'],['ONE','UCiormkBf3jm6mfb7k0yPbKA','MMA|Muay Thai|Kickboxing|Grappling'],['Hexagone','UC2TnvcctRLs4GkwjnBpRXhg','MMA'],['ARES','UCKvc7DzyLhhECmqqN81YYhA','MMA'],['BKFC','UCEeMsInLdrUbIkbEcNm7g-A','Bare knuckle'],['BKB','UCrXNwThQC6mPwafSXgt8VEg','Bare knuckle'],['GLORY','UCKj5FIgxeihLRLDpVqKp_aA','Kickboxing'],['Karate Combat','UCrx0XRJeIhstGD8H60kLYYA','Karate'],['Naiza FC','UCJpYM1roghKA8JfBh9cSaUg','MMA'],['IBA Bare Knuckle','UCaWJxXpqb209iUp3flERc-g','Bare knuckle'],['Top Dog FC','UCAeCwHL4T91FKoYiFXHy0-g','Bare knuckle'],['Dirty Boxing Championship','UCJh0fnKUhijBDWgaikA79iw','Dirty Boxing']
 ];
 const scanDecode=s=>s.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi,m=>{const x=m.slice(1,-1),dict={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};if(x in dict)return dict[x];const n=x.startsWith('#x')?parseInt(x.slice(2),16):x.startsWith('#')?Number(x.slice(1)):NaN;return Number.isInteger(n)&&n>=32&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):''});
 const scanTag=(xml,tag)=>scanDecode((xml.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i'))?.[1]||'').trim());
@@ -18,7 +18,7 @@ function scanParse(xml,channel,now=Date.now()){
   const entry=m[1],id=scanTag(entry,'yt:videoId'),title=scanTag(entry,'title').slice(0,320),published=scanTag(entry,'published'),kind=scanKind(title),time=Date.parse(published);
   if(!/^[A-Za-z0-9_-]{11}$/.test(id)||scanTag(entry,'yt:channelId')!==channel[1]||!kind||!Number.isFinite(time)||time>now||time<now-60*86400000)continue;
   if(/\b(live|en direct)\b/.test(scanNorm(title))&&now-time<12*3600000)continue;
-  items.push({id,title,kind,published:new Date(time).toISOString(),firstSeen:new Date(now).toISOString(),org:channel[0],sports:channel[2].split('|'),url:'https://www.youtube.com/watch?v='+id});
+  items.push({id,title,kind,published:new Date(time).toISOString(),firstSeen:new Date(now).toISOString(),org:channel[0],sports:channel[2].split('|'),url:'https://www.youtube.com/watch?v='+id,via:'RSS'});
  }return items;
 }
 async function scanReadBody(response){const reader=response.body?.getReader();if(!reader)throw Error('No feed');const decoder=new TextDecoder();let data='',bytes=0;try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>512000)throw Error('Feed too large');data+=decoder.decode(value,{stream:true})}return data+decoder.decode()}finally{await reader.cancel().catch(()=>{})}}

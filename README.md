@@ -1,4 +1,4 @@
-# Clinch Companion — v0.8.0
+# Clinch Companion — v0.9.0
 
 Application PWA personnelle de sports de combat : agenda, guide TV mondial, suivi direct, résultats et statistiques, roster, favoris, replay officiel et playlists personnelles autorisées. Interface française responsive.
 
@@ -22,3 +22,6 @@ Le manifeste privé, paramètres personnels, identifiants, clés et caches ne so
 Le serveur peut utiliser une clé YouTube Data API optionnelle, configurée exclusivement dans l'environnement serveur comme YOUTUBE_DATA_API_KEY ; jamais dans le code ou le navigateur. Sans clé, les flux RSS et la veille existante restent utilisés. Ne pas désactiver la validation TLS.
 
 Voir SUIVI.md pour les avancées et limites.
+
+### Replay v0.9.0 (préparation)
+Dans Replay, la recherche globale combine les références existantes et les publications détectées ; filtres plateforme, période, discipline, organisation et accès. Les catalogues officiels restent distincts des vidéos référencées. Le lecteur YouTube intégré en mode de confidentialité avancé exige un clic explicite et respecte les restrictions de YouTube ; aucune miniature ni titre révélateur avant action volontaire. Les flux sont revérifiés en application ouverte toutes les heures (15 minutes après un échec). La veille fermée nécessite une tâche distante et un accès fournisseur configuré ; elle n'est pas activée par cette version. Voir SUIVI.md pour l'audit et les limites.

@@ -71,8 +71,8 @@ const scanDBStore=new Map(),scanDB={prepare(sql){return {bind(...v){return {asyn
 const scanCall=()=>worker.fetch(new Request(base+'/api/replays/scan'),{DB:scanDB});
 const scanDate=new Date(Date.now()-86400000).toISOString();let scanQueries=0;
 try{globalThis.fetch=async url=>{scanQueries++;const ch=new URL(url).searchParams.get('channel_id');assert.match(ch,/^UC[A-Za-z0-9_-]{22}$/);assert.match(url,/^https:\/\/www\.youtube\.com\/feeds\/videos\.xml\?/);const item=(id,title,channel=ch)=>`<entry><yt:videoId>${id}</yt:videoId><yt:channelId>${channel}</yt:channelId><title>${title}</title><published>${scanDate}</published></entry>`;return new Response(`<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><yt:channelId>${ch}</yt:channelId>${ch==='UCPrONRG9hO1f-OrxW-WH-xg'?item('abcdefghijk','PFL Lyon | Full Event &amp; replay')+item('abcdefghijl','PFL Lyon Press Conference Full Event')+item('abcdefghijm','Full Fight','UCfakefakefakefakefakefa'):''}</feed>`,{status:200})};
- let out=await(await scanCall()).json();assert.equal(out.sources.length,12);assert.equal(out.items.length,1);assert.equal(out.items[0].kind,'Gala intégral');assert.equal(out.items[0].title,'PFL Lyon | Full Event & replay');assert.equal(scanQueries,12);assert.equal(out.sources.every(s=>s.status==='ok'),true);
- const first=out.items[0].firstSeen;out=await(await scanCall()).json();assert.equal(scanQueries,12);assert.equal(out.items[0].firstSeen,first);assert.equal(out.sources.every(s=>s.cached),true);
+ let out=await(await scanCall()).json();assert.equal(out.sources.length,13);assert.equal(out.items.length,1);assert.equal(out.items[0].kind,'Gala intégral');assert.equal(out.items[0].title,'PFL Lyon | Full Event & replay');assert.equal(scanQueries,13);assert.equal(out.sources.every(s=>s.status==='ok'),true);
+ const first=out.items[0].firstSeen;out=await(await scanCall()).json();assert.equal(scanQueries,13);assert.equal(out.items[0].firstSeen,first);assert.equal(out.sources.every(s=>s.cached),true);
  for(const row of scanDBStore.values())row.fetched_at='2020-01-01T00:00:00Z';globalThis.fetch=async()=>new Response('blocked',{status:503});out=await(await scanCall()).json();assert.equal(out.sources.every(s=>s.status==='failed'),true);assert.equal(out.items.length,1);assert.equal(out.items[0].firstSeen,first);
  assert.equal((await worker.fetch(new Request(base+'/api/replays/scan',{method:'POST',headers:{origin:'https://evil.example'}}),{DB:scanDB})).status,403);
  assert.equal((await call('/replay-scan.js')).status,200);
@@ -105,7 +105,7 @@ m=await(await mcpCall('tools/call',{name:'publish_live_fights',arguments:{snapsh
 m=await(await mcpCall('tools/call',{name:'read_live_status'})).json();assert.equal(JSON.parse(m.result.content[0].text).snapshots[0].fights[0].round,2);
 let resp=await worker.fetch(new Request(base+'/api/live'),{DB:liveDB});assert.equal(resp.status,200);assert.equal((await resp.json()).snapshots[0].fights[0].round,2);
 console.log('Live API MCP: list, strict source validation, persistent snapshot, readback and cached endpoint OK.');
-const health=await (await call('/api/health')).json();assert.equal(health.version,'0.8.0');assert.equal(health.service,'clinch-companion');assert.equal(health.cache,'ok');assert.equal(health.mode,'hosted');assert.equal((await call('/api/health','POST')).status,405);assert.equal((await call('/connection.js')).status,200);
+const health=await (await call('/api/health')).json();assert.equal(health.version,'0.9.0');assert.equal(health.service,'clinch-companion');assert.equal(health.cache,'ok');assert.equal(health.mode,'hosted');assert.equal((await call('/api/health','POST')).status,405);assert.equal((await call('/connection.js')).status,200);
 assert.equal(vm.runInContext('LIVE_SEED.status',statsCtx),'Terminé');assert.equal(vm.runInContext('LIVE_SEED.fights.filter(f=>f.status==="Terminé").length',statsCtx),14);
 console.log('Health endpoint, transport and finished event snapshot OK.');
 for(const row of scanDBStore.values())row.fetched_at='2020-01-01T00:00:00Z';
@@ -121,3 +121,23 @@ try{
  const d=await res.json();assert.equal(d.sources.every(x=>x.status==='ok'&&x.via==='API YouTube'),true);assert.ok(d.items.some(i=>i.id==='abcdefghijz'));assert.ok(!d.items.some(i=>i.id==='abcdefghijy'));assert.ok(!JSON.stringify(d).includes('test-only'));
 }finally{globalThis.fetch=originalFetch}
 console.log('YouTube API fallback: key stays server-side; official channel identity verified (mock).');
+
+// v0.9: unified replay search, privacy-safe player, and explicit reveal.
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const playerCtx=vm.createContext({URL,URLSearchParams,localStorage:{getItem:()=>null},prefs:{sports:['MMA','Dirty Boxing'],favoriteOrgOnly:false,favoriteOrgs:[],replayWatched:[]},sport:'Tout',french:false,onlyFav:false,query:'',dayOf:e=>e.date.slice(0,10),today:()=>new Date().toISOString().slice(0,10),esc:escapeHTML,fmt:()=> '21 déc.',ic:()=>'',arg:v=>escapeHTML(JSON.stringify(v)),btn:(label,action)=>'<button '+action+'>'+escapeHTML(label)+'</button>',renderMain:()=>{}});
+vm.runInContext(scanCode+'\n'+replayCode,playerCtx);
+playerCtx.eventsFixture=samples.map(e=>({...e,sport:"MMA"}));
+playerCtx.itemsFixture=[{id:'abcdefghijk',url:'https://www.youtube.com/watch?v=abcdefghijk',title:'PFL Lyon full event — résultat à masquer',org:'PFL',sports:['MMA'],kind:'Gala intégral',published:'2026-12-21',via:'RSS'},{id:'NY4vZtfWIgc',url:'https://www.youtube.com/watch?v=NY4vZtfWIgc',title:'PFL Lyon Full Event',org:'PFL',sports:['MMA'],kind:'Gala intégral',published:'2026-12-21',via:'RSS'},{id:'abcdefghijl',url:'https://www.youtube.com/watch?v=abcdefghijl',title:'Full fight',org:'Dirty Boxing Championship',sports:['Dirty Boxing'],kind:'Combat complet',published:'2026-12-21',via:'web'}];
+const ev=code=>vm.runInContext(code,playerCtx);
+assert.equal(ev('replayUnified(eventsFixture,itemsFixture).filter(r=>r.url.endsWith("NY4vZtfWIgc")).length'),1);
+assert.equal(ev('replayUnified(eventsFixture,itemsFixture).find(r=>r.url.endsWith("NY4vZtfWIgc")).verified'),true);
+assert.equal(ev('replayEmbedURL({url:"https://www.youtube.com/watch?v=abcdefghijk",via:"RSS"})'),'https://www.youtube-nocookie.com/embed/abcdefghijk?rel=0&playsinline=1');
+for(const row of [{url:'https://evil.example/watch?v=abcdefghijk',verified:true},{url:'https://www.youtube.com.evil.example/watch?v=abcdefghijk',verified:true},{url:'https://www.youtube.com/watch?v=abcdefghijk&x=secret',verified:true},{url:'https://www.youtube.com/watch?v=abcdefghijk',via:'web'},{url:'https://www.youtube.com/watch?v=abcdefghijk',verified:true,custom:true}]){playerCtx.row=row;assert.equal(ev('replayEmbedURL(row)'),'')}
+const safeHTML=ev('replayUnifiedCard(replayUnified(eventsFixture,itemsFixture).find(r=>r.url.endsWith("abcdefghijk")))');
+assert.ok(safeHTML.includes('Lire dans Clinch'));assert.ok(!safeHTML.includes('résultat à masquer'));assert.ok(!safeHTML.includes('<iframe'));
+assert.ok(!ev('replayUnifiedCard(replayUnified(eventsFixture,itemsFixture).find(r=>r.url.endsWith("abcdefghijl")))').includes('Lire dans Clinch'));
+assert.ok(ev('query="lyon pfl";replayUnified(eventsFixture,itemsFixture).filter(replayUnifiedMatches).every(r=>r.org==="PFL")'));
+assert.equal(ev('query="";replayProvider="Molotov";replayUnified(eventsFixture,itemsFixture).filter(replayUnifiedMatches).length'),1);
+assert.equal(ev('replayProvider="Tout";replayFilters.access="Gratuit";replayUnified(eventsFixture,itemsFixture).filter(replayUnifiedMatches).every(r=>r.access==="Gratuit")'),true);
+assert.ok(ev('replayFilters.access="Tout";toggleReplayRecord("https://www.youtube.com/watch?v=abcdefghijk");replayUnifiedCard(replayUnified(eventsFixture,itemsFixture).find(r=>r.url.endsWith("abcdefghijk")))').includes('résultat à masquer'));
+console.log('v0.9 replay search: deduplication, filters, hidden titles, explicit reveal, strict official embed allowlist OK.');

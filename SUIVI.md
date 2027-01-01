@@ -22,3 +22,27 @@ Données sportives mises à jour à partir des pages de MMA Fighting (MVP du 24/
 - Direct : HTTP 200, UFC et PFL connectés, ESPN boxe HTTP 400. Pas de garantie de couverture en direct de toutes les organisations.
 - Replay : HTTP 200, 3 notices de veille conservées ; les 12 flux RSS ne répondent pas (dont Hexagone HTTP 429). Le fallback YouTube officiel a réussi les tests simulés mais n'est pas activé faute de clé serveur. Push distant non activé.
 - Tests unitaires + HTTP local réussis. L'alerte TLS du téléphone reste à vérifier sur l'appareil physique, ainsi que l'IPTV réelle. Aucune désactivation TLS.
+
+## 1er janvier 2027 — v0.9.0 (branche de préparation, non déployée)
+Base : v0.8.0, commit `04cb606fa64fc9d9343d5a1db088a9becbef3ea5`. Sites : version publiée 9 inchangée.
+
+| Étape | Réalisation | Vérification / limite |
+|---|---|---|
+| 1 — audit FMHY | Sections Live Sports et Sports Replays consultées. Retenir la catégorie chaînes YouTube officielles et les catalogues des détenteurs de droits ; exclure les agrégateurs non vérifiés, miroirs et torrents. | FMHY n'est pas une API de disponibilité ni une preuve de droits. |
+| 2 — sources | 13 chaînes fixes (ajout Dirty Boxing Championship), 3 entrées de catalogue (Dirty Boxing et 2 BRAVE CF), sources existantes conservées. | Aucun accès gratuit territorial garanti. |
+| 3 — moteur | Fusion des références de galas et des notices RSS/API/veille ; dédoublonnage par URL vidéo, tri par publication ou date de gala, recherche par termes, filtres plateforme/période/sport/organisation/format/accès/favoris. Catalogues distincts des résultats vidéo. | Recherche dans les données connues, pas d'indexation intégrale des plateformes externes. |
+| 4 — lecteur | Intégration YouTube officielle, domaine youtube-nocookie.com ; chargement volontaire, URL construite sur ID strict, pas de proxy vidéo, pas d'intégration des sources personnelles ou des notices web non vérifiées. | YouTube peut empêcher l'intégration, afficher des titres ou imposer des restrictions régionales ; lien officiel de secours. |
+| 5 — anti-spoiler | Aucun titre de vidéo ni miniature dans les résultats par défaut ; dévoilement volontaire, avertissement avant lecteur externe. | Les plateformes tierces ne sont pas sous notre contrôle. |
+| 6 — actualisation | Vérification automatique en application ouverte, cadence horaire et tentative après 15 minutes si échec ; reprise au retour réseau/visibilité ; cache conservé. | Veille distante antérieure toujours suspendue ; clé YouTube Data API absente ; aucune collecte réelle garantie sans accès aux flux. |
+| 7 — tests | Suite Node v0.8 conservée + tests dédoublonnage, filtres, masquage, révélation, intégration strictement limitée et refus des URL tierces. | Tests simulés, pas de contrôle du lecteur sur iPhone physique. |
+| 8 — livraison | Branche GitHub dédiée v0.9.0 ; aucune fusion ni publication. Source compatible avec le build Worker existant. | Déploiement après revue et vérification sur appareil. |
+
+Sources d'audit :
+- https://fmhy.net/video#live-sports et https://fmhy.net/video#sports-replays
+- https://www.bravecf.com/ways-to-watch et https://www.bravecf.com/news/brave-cf-92-start-time-where-to-watch-and-more
+- https://www.youtube.com/channel/UCJh0fnKUhijBDWgaikA79iw
+- https://www.onefc.com/playlists/event-replay/ et https://www.onefc.com/watch-faq/
+- https://www.ufc.com/fightpass
+- https://support.google.com/youtube/answer/171780?hl=fr et https://developers.google.com/youtube/player_parameters
+
+Sécurité : aucune clé API, configuration privée Sites, identifiants IPTV, donnée personnelle ou fichier de build dans le dépôt. TLS inchangé. Aucun service payant supplémentaire.

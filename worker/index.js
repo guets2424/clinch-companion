@@ -41,7 +41,7 @@ export default {async fetch(req,env){
   if(pathname==='/api/health'){
    if(!['GET','HEAD'].includes(req.method))return json({error:'Méthode non autorisée.'},405);
    let cache='indisponible';try{if(env.DB){await env.DB.prepare('SELECT payload, fetched_at FROM data_feed_cache WHERE day = ?').bind('health-check').first();cache='ok'}}catch{}
-   return json({service:'clinch-companion',version:'0.8.0',time:new Date().toISOString(),mode:env.CLINCH_LOCAL?'local':'hosted',cache,secureTransport:new URL(req.url).protocol==='https:',pushReady:pushReady(env),replayApiConfigured:!!env.YOUTUBE_DATA_API_KEY});
+   return json({service:'clinch-companion',version:'0.9.0',time:new Date().toISOString(),mode:env.CLINCH_LOCAL?'local':'hosted',cache,secureTransport:new URL(req.url).protocol==='https:',pushReady:pushReady(env),replayApiConfigured:!!env.YOUTUBE_DATA_API_KEY});
   }
   if(pathname==='/mcp')return await siteMCP(req,env);
   if(pathname==='/api/live')return await readLive(req,env);
